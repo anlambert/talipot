@@ -1,6 +1,6 @@
 /**
  *
- * Copyright (C) 2019-2021  The Talipot developers
+ * Copyright (C) 2019-2026  The Talipot developers
  *
  * Talipot is a fork of Tulip, created by David Auber
  * and the Tulip development Team from LaBRI, University of Bordeaux
@@ -283,9 +283,16 @@ bool GlShaderProgram::shaderProgramsSupported() {
 }
 
 bool GlShaderProgram::geometryShaderSupported() {
+#ifdef __APPLE__
+  // don't use geometry shader rendering on macOS as that feature does not seem stable on that
+  // platform
+  return false;
+#else
   static bool geometryShaderExtOk =
+      OpenGlConfigManager::getOpenGLVersion() >= 3.2 ||
       OpenGlConfigManager::isExtensionSupported("GL_EXT_geometry_shader4");
   return geometryShaderExtOk;
+#endif
 }
 
 GlShaderProgram *GlShaderProgram::getCurrentActiveShader() {

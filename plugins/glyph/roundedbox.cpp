@@ -298,14 +298,8 @@ void RoundedBox::draw(node n, float lod) {
   static unique_ptr<GlShaderProgram> roundedBoxShader;
   static unique_ptr<GlShaderProgram> roundedBoxOutlineShader;
 
-// don't use geometry shader rendering on MacOS as that feature does seem stable on that platform
-#ifndef __APPLE__
-  static string glVendor((reinterpret_cast<const char *>(glGetString(GL_VENDOR))));
-  static bool glVendorOk =
-      (glVendor.find("NVIDIA") != string::npos) || (glVendor.find("ATI") != string::npos);
-
-  if (roundedBoxShader.get() == nullptr && glVendorOk &&
-      GlShaderProgram::shaderProgramsSupported() && GlShaderProgram::geometryShaderSupported()) {
+  if (roundedBoxShader.get() == nullptr && GlShaderProgram::shaderProgramsSupported() &&
+      GlShaderProgram::geometryShaderSupported()) {
     roundedBoxShader.reset(new GlShaderProgram());
     roundedBoxShader->addShaderFromSourceCode(Fragment, roundedBoxFragmentShaderSrc);
     roundedBoxShader->link();
@@ -318,8 +312,6 @@ void RoundedBox::draw(node n, float lod) {
     roundedBoxOutlineShader->link();
     roundedBoxOutlineShader->printInfoLog();
   }
-
-#endif
 
   const Size &size = (*glGraphInputData->sizes())[n];
 
