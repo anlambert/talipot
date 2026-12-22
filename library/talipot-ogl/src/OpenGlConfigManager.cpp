@@ -1,6 +1,6 @@
 /**
  *
- * Copyright (C) 2019-2025  The Talipot developers
+ * Copyright (C) 2019-2026  The Talipot developers
  *
  * Talipot is a fork of Tulip, created by David Auber
  * and the Tulip development Team from LaBRI, University of Bordeaux
@@ -132,18 +132,22 @@ void OpenGlConfigManager::initExtensions() {
 }
 
 string OpenGlConfigManager::getOpenGLVersionString() {
-  return reinterpret_cast<const char *>(glGetString(GL_VERSION));
+  static string openGLVersion = reinterpret_cast<const char *>(glGetString(GL_VERSION));
+  return openGLVersion;
 }
 
 double OpenGlConfigManager::getOpenGLVersion() {
-  double ret = 0;
-  std::istringstream iss(getOpenGLVersionString());
-  iss >> ret;
+  static double ret = 0;
+  if (ret == 0) {
+    std::istringstream iss(getOpenGLVersionString());
+    iss >> ret;
+  }
   return ret;
 }
 
 string OpenGlConfigManager::getOpenGLVendor() {
-  return string(reinterpret_cast<const char *>(glGetString(GL_VENDOR)));
+  static string openGLVendor = reinterpret_cast<const char *>(glGetString(GL_VENDOR));
+  return openGLVendor;
 }
 
 bool OpenGlConfigManager::isExtensionSupported(const string &extensionName) {
