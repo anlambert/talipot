@@ -1,6 +1,6 @@
 /**
  *
- * Copyright (C) 2019-2024  The Talipot developers
+ * Copyright (C) 2019-2026  The Talipot developers
  *
  * Talipot is a fork of Tulip, created by David Auber
  * and the Tulip development Team from LaBRI, University of Bordeaux
@@ -459,9 +459,9 @@ void AbstractGlCurve::initShader(const std::string &shaderProgramName,
   // restrict shaders compilation on compatible hardware, crashes can happen
   // when using a software implementation of OpenGL
   static string glVendor = OpenGlConfigManager::getOpenGLVendor();
-  static bool glVendorOk = (glVendor.find("NVIDIA") != string::npos) ||
-                           (glVendor.find("ATI") != string::npos) ||
-                           (glVendor.find("Intel") != string::npos);
+  static bool glVendorOk =
+      (glVendor.find("NVIDIA") != string::npos) || (glVendor.find("ATI") != string::npos) ||
+      (glVendor.find("AMD") != string::npos) || (glVendor.find("Intel") != string::npos);
 
   static unique_ptr<GlShader> curveVertexShaderNormalMain;
   static unique_ptr<GlShader> curveVertexShaderBillboardMain;
