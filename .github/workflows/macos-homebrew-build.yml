@@ -15,10 +15,6 @@ jobs:
             os: macos-26
             pyver: "3.15"
             homebrew_path: /opt/homebrew
-          - name: Talipot build on macOS 26 (x86_64)
-            os: macos-26-intel
-            pyver: "3.15"
-            homebrew_path: /usr/local
     steps:
       - name: Checkout Talipot code
         uses: actions/checkout@v7
