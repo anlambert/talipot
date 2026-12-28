@@ -1,6 +1,6 @@
 /**
  *
- * Copyright (C) 2019-2024  The Talipot developers
+ * Copyright (C) 2019-2026  The Talipot developers
  *
  * Talipot is a fork of Tulip, created by David Auber
  * and the Tulip development Team from LaBRI, University of Bordeaux
@@ -136,12 +136,6 @@ int main(int argc, char **argv) {
   QCoreApplication::setAttribute(Qt::AA_UseHighDpiPixmaps, true);
 #endif
   QCoreApplication::setAttribute(Qt::AA_ShareOpenGLContexts, true);
-
-#ifdef Q_OS_LINUX
-  // force use of qt xcb platform plugin as Talipot look and feel on Wayland
-  // is not as great as on X11
-  qputenv("QT_QPA_PLATFORM", "xcb");
-#endif
 
   qInstallMessageHandler(talipotLogger);
   QApplication talipot(argc, argv);

@@ -1,6 +1,6 @@
 /**
  *
- * Copyright (C) 2019-2025  The Talipot developers
+ * Copyright (C) 2019-2026  The Talipot developers
  *
  * Talipot is a fork of Tulip, created by David Auber
  * and the Tulip development Team from LaBRI, University of Bordeaux
@@ -286,18 +286,14 @@ void GlWidget::doneCurrent() {
 bool GlWidget::pickGlEntities(const int x, const int y, const int width, const int height,
                               std::vector<SelectedEntity> &pickedEntities, GlLayer *layer) {
   makeCurrent();
-#if defined(Q_OS_MAC)
   _glFrameBufAntialiased->bind();
-#endif
 
   bool pickedEntity = _scene.selectEntities(
       static_cast<RenderingEntitiesFlag>(RenderingEntities | RenderingWithoutRemove),
       screenToViewport(x), screenToViewport(y), screenToViewport(width), screenToViewport(height),
       layer, pickedEntities);
 
-#if defined(Q_OS_MAC)
   _glFrameBufAntialiased->release();
-#endif
 
   return pickedEntity;
 }
@@ -312,9 +308,7 @@ void GlWidget::pickNodesEdges(const int x, const int y, const int width, const i
                               std::vector<SelectedEntity> &selectedEdges, GlLayer *layer,
                               bool pickNodes, bool pickEdges) {
   makeCurrent();
-#if defined(Q_OS_MAC)
   _glFrameBufAntialiased->bind();
-#endif
 
   if (pickNodes) {
     _scene.selectEntities(
@@ -330,17 +324,13 @@ void GlWidget::pickNodesEdges(const int x, const int y, const int width, const i
         layer, selectedEdges);
   }
 
-#if defined(Q_OS_MAC)
   _glFrameBufAntialiased->release();
-#endif
 }
 //=====================================================
 bool GlWidget::pickNodesEdges(const int x, const int y, SelectedEntity &selectedEntity,
                               GlLayer *layer, bool pickNodes, bool pickEdges) {
   makeCurrent();
-#if defined(Q_OS_MAC)
   _glFrameBufAntialiased->bind();
-#endif
 
   bool elementPicked = false;
   vector<SelectedEntity> selectedEntities;
@@ -362,9 +352,7 @@ bool GlWidget::pickNodesEdges(const int x, const int y, SelectedEntity &selected
     elementPicked = true;
   }
 
-#if defined(Q_OS_MAC)
   _glFrameBufAntialiased->release();
-#endif
 
   return elementPicked;
 }
