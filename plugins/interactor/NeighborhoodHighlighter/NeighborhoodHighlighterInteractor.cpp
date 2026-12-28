@@ -341,20 +341,11 @@ bool NeighborhoodHighlighter::eventFilter(QObject *, QEvent *e) {
 
   return false;
 }
+
 node NeighborhoodHighlighter::selectNodeInOriginalGraph(GlWidget *glWidget, int x, int y) {
-  node n;
-  glWidget->makeCurrent();
-  vector<SelectedEntity> selectedElements;
-  glWidget->scene()->selectEntities(
-      static_cast<RenderingEntitiesFlag>(RenderingNodes | RenderingWithoutRemove),
-      glWidget->screenToViewport(x - 1), glWidget->screenToViewport(y - 1),
-      glWidget->screenToViewport(3), glWidget->screenToViewport(3), nullptr, selectedElements);
-
-  if (!selectedElements.empty()) {
-    n = node(selectedElements[0].getGraphElementId());
-  }
-
-  return n;
+  SelectedEntity entity;
+  glWidget->pickNodesEdges(x, y, entity, nullptr, true, false);
+  return entity.getNode();
 }
 
 bool NeighborhoodHighlighter::selectInAugmentedDisplayGraph(const int x, const int y,
