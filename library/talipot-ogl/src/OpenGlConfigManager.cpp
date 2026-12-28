@@ -113,7 +113,20 @@ flat_hash_map<std::string, bool> OpenGlConfigManager::_checkedExtensions;
 void OpenGlConfigManager::initExtensions() {
   if (!_glewIsInit) {
     glewExperimental = true;
-    _glewIsInit = (glewInit() == GLEW_OK);
+    GLenum err = glewInit();
+#ifdef GLEW_ERROR_NO_GLX_DISPLAY
+    if (err == GLEW_ERROR_NO_GLX_DISPLAY) {
+      // glewInit() initializes all OpenGL core and extension entry points first,
+      // and only fails on wayland at the very end when checking for an X11 display.
+      // Ignore such error as we only want extensions and entry points to be initialized.
+      err = GLEW_OK;
+    }
+#endif
+    if (err != GLEW_OK) {
+      tlp::error() << "Error when initialising GLEW : "
+                   << reinterpret_cast<const char *>(glewGetErrorString(err)) << std::endl;
+    }
+    _glewIsInit = (err == GLEW_OK);
 #ifndef NDEBUG
     if (_glewIsInit) {
       bool canUseDebugOutput = isExtensionSupported("GL_ARB_debug_output") ||
