@@ -1,0 +1,38 @@
+name: Retry Runner Acquisition Timeout
+
+on:
+  workflow_run:
+    workflows:
+      - macos-homebrew-build
+      - macos-macports-build
+      - macos-macports-wheels-build
+    types:
+      - completed
+
+jobs:
+  retry-if-no-runner:
+    runs-on: ubuntu-latest
+    if: ${{ (github.event.workflow_run.conclusion == 'cancelled' || github.event.workflow_run.conclusion == 'failure') }}
+    permissions:
+      actions: write
+    steps:
+      - name: Check if job failed before acquiring a runner
+        id: check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          # Find unsuccessful jobs that never executed any steps (runner_name is empty or steps array is empty)
+          UNACQUIRED_JOBS=$(gh api "repos/${{ github.repository }}/actions/runs/$RUN_ID/jobs" \
+            --jq '[.jobs[] | select((.conclusion == "cancelled" or .conclusion == "failure") and (.steps | length == 0))] | length')
+
+          echo "unacquired_count=$UNACQUIRED_JOBS" >> "$GITHUB_OUTPUT"
+
+      - name: Wait and rerun failed jobs
+        if: steps.check.outputs.unacquired_count > 0
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # Brief backoff to give GitHub's runner pool time to recover
+          sleep 60
+          gh run rerun "${{ github.event.workflow_run.id }}" --repo "${{ github.repository }}" --failed
