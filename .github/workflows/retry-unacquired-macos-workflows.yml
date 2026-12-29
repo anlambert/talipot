@@ -34,7 +34,25 @@ jobs:
         if: steps.check.outputs.unacquired_count > 0
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+          RUN_SHA: ${{ github.event.workflow_run.head_sha }}
+          HEAD_REPO: ${{ github.event.workflow_run.head_repository.full_name }}
         run: |
-          # Brief backoff to give GitHub's runner pool time to recover
+          # Wait 2 minutes before re-queuing
           sleep 120
+
+          # Fetch the latest commit SHA on the branch (supports both same-repo and forked PR branches)
+          LATEST_SHA=$(gh api "repos/$HEAD_REPO/branches/$BRANCH" --jq '.commit.sha' 2>/dev/null || echo "")
+
+          if [ -z "$LATEST_SHA" ]; then
+            echo "Branch '$BRANCH' no longer exists (likely merged or deleted). Skipping rerun."
+            exit 0
+          fi
+
+          if [ "$RUN_SHA" != "$LATEST_SHA" ]; then
+            echo "Run commit ($RUN_SHA) is outdated; latest commit on '$BRANCH' is $LATEST_SHA. Skipping rerun."
+            exit 0
+          fi
+
+          echo "Commit $RUN_SHA is still the latest on '$BRANCH'. Rerunning failed jobs..."
           gh run rerun "${{ github.event.workflow_run.id }}" --repo "${{ github.repository }}" --failed
