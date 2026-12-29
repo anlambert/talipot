@@ -22,11 +22,13 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RUN_ID: ${{ github.event.workflow_run.id }}
         run: |
-          # Find unsuccessful jobs that never executed any steps (runner_name is empty or steps array is empty)
-          UNACQUIRED_JOBS=$(gh api "repos/${{ github.repository }}/actions/runs/$RUN_ID/jobs" \
-            --jq '[.jobs[] | select((.conclusion == "cancelled" or .conclusion == "failure") and (.steps | length == 0))] | length')
+          UNACQUIRED=$(gh api "repos/${{ github.repository }}/actions/runs/$RUN_ID/jobs" \
+            --jq '[.jobs[] | select(
+              (.conclusion == "cancelled" or .conclusion == "failure") and
+              (.runner_id == 0)
+            )] | length')
 
-          echo "unacquired_count=$UNACQUIRED_JOBS" >> "$GITHUB_OUTPUT"
+          echo "unacquired_count=$UNACQUIRED" >> "$GITHUB_OUTPUT"
 
       - name: Wait and rerun failed jobs
         if: steps.check.outputs.unacquired_count > 0
@@ -34,5 +36,5 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           # Brief backoff to give GitHub's runner pool time to recover
-          sleep 60
+          sleep 120
           gh run rerun "${{ github.event.workflow_run.id }}" --repo "${{ github.repository }}" --failed
