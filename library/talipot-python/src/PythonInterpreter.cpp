@@ -160,6 +160,8 @@ PythonInterpreter::PythonInterpreter()
       _pythonVersion(PythonVersionChecker::compiledVersion()), _outputEnabled(true),
       _errorOutputEnabled(true) {
 
+  qputenv("PYTHONWARNINGS", "ignore:Unexpected value in sys.prefix:RuntimeWarning");
+
   if (Py_IsInitialized()) {
     _wasInit = true;
   }
