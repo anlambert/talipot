@@ -23,11 +23,13 @@ jobs:
       - if: matrix.config.name == 'Talipot build Qt6 latest'
         name: Add KDE Neon apt repository to use latest Qt6 release
         run: |
-          curl -fsSL http://archive.neon.kde.org/public.key | \
-            sudo gpg --dearmor -o /etc/apt/keyrings/neon.gpg
-          echo "deb [signed-by=/etc/apt/keyrings/neon.gpg] http://archive.neon.kde.org/stable/ resolute main" | \
-            sudo tee /etc/apt/sources.list.d/neon.list
-          sudo apt update
+          if curl --output /dev/null --silent --head --fail "http://archive.neon.kde.org/public.key"; then
+            curl -fsSL http://archive.neon.kde.org/public.key | \
+              sudo gpg --dearmor -o /etc/apt/keyrings/neon.gpg
+            echo "deb [signed-by=/etc/apt/keyrings/neon.gpg] http://archive.neon.kde.org/stable/ resolute main" | \
+              sudo tee /etc/apt/sources.list.d/neon.list
+            sudo apt update
+          fi
       - name: Apt update
         run: sudo apt update
       - name: Install Talipot build dependencies
